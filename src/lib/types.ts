@@ -5,8 +5,13 @@ export type ProductType = "miniature" | "print";
 
 /** Credit for a third-party 3D model. Omitted/null for in-house models. */
 export interface Attribution {
-  creator?: string;
-  modelUrl?: string;
+  creator?: string | null;
+  modelUrl?: string | null;
+  creatorUrl?: string | null;
+  /** License at the time the model was downloaded, e.g. "CC BY 4.0" */
+  license?: string | null;
+  /** YYYY-MM-DD */
+  downloadedOn?: string | null;
 }
 
 export interface ProductBase {
@@ -296,6 +301,20 @@ export interface CreateProductResponse {
     /** Miniature variants, in the order they were sent */
     variants: { productCode: string }[];
   };
+}
+
+/** A private proof-of-license file (admin only) */
+export interface LicenseProof {
+  id: string;
+  fileName: string;
+  sizeBytes: number;
+  note: string | null;
+  uploadedAt: string;
+}
+
+/** Shape of the admin license proof list and upload responses */
+export interface LicenseProofsResponse {
+  proofs: LicenseProof[];
 }
 
 /** Shape of the admin image endpoints' responses (upload, delete, reorder) */
