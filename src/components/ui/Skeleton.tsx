@@ -20,7 +20,7 @@ export default function Skeleton({ className }: SkeletonProps) {
 /** Pre-composed card skeleton matching ProductCard dimensions */
 export function CardSkeleton() {
   return (
-    <div className="rounded-xl border border-neutral/15 bg-white overflow-hidden">
+    <div className="rounded-xl border border-neutral/15 bg-surface overflow-hidden">
       <Skeleton className="aspect-square w-full rounded-none" />
       <div className="p-4 space-y-3">
         <Skeleton className="h-4 w-3/4" />

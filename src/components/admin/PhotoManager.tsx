@@ -91,7 +91,7 @@ export default function PhotoManager({ productCode, images, imageKeys, onChange 
             const confirming = confirmKey === photo.key;
             return (
               <li key={photo.key} className="space-y-1.5">
-                <div className="relative aspect-square overflow-hidden rounded-lg border border-neutral/15 bg-white">
+                <div className="relative aspect-square overflow-hidden rounded-lg border border-neutral/15 bg-surface">
                   <Image
                     src={photo.url}
                     alt={`Photo ${idx + 1}`}
@@ -100,7 +100,7 @@ export default function PhotoManager({ productCode, images, imageKeys, onChange 
                     sizes="160px"
                   />
                   {idx === 0 && (
-                    <span className="absolute left-1.5 top-1.5 rounded bg-primary px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                    <span className="absolute left-1.5 top-1.5 rounded bg-solid px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
                       Cover
                     </span>
                   )}

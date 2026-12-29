@@ -32,7 +32,7 @@ export default function Gallery({ images, name, category }: GalleryProps) {
   return (
     <div className="space-y-3">
       {/* Main image */}
-      <div className="relative aspect-square rounded-xl overflow-hidden border border-neutral/15 bg-white">
+      <div className="relative aspect-square rounded-xl overflow-hidden border border-neutral/15 bg-surface">
         {activeImageOk ? (
           <Image
             src={images[activeIndex]}

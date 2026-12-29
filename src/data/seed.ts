@@ -19,7 +19,7 @@ function asMiniature<T extends { creatureType: CreatureType }>(seed: T) {
 }
 
 /**
- * Seed data for the MIETech product catalog POC.
+ * Seed data for the MieTech product catalog POC.
  *
  * Product code format: M-[two-letter creature type]-[4-digit number]
  * Creature type codes:

@@ -1,4 +1,4 @@
-# MIETech Product Catalog — Design Language
+# MieTech Product Catalog — Design Language
 
 > **Purpose:** This document is the single source of truth for design decisions in this project. Reference it when building new pages, components, or features to keep the UI consistent.
 

@@ -16,7 +16,7 @@ const variantStyles: Record<BadgeVariant, string> = {
   accent:
     "bg-accent/10 text-accent-dark border border-accent/30",
   outline:
-    "bg-white text-neutral-dark border border-neutral/30",
+    "bg-surface text-neutral-dark border border-neutral/30",
 };
 
 export default function Badge({

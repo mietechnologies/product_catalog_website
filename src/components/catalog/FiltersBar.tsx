@@ -97,7 +97,7 @@ export default function FiltersBar({ filters, onChange, collections = [] }: Filt
               "flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors",
               filters.hasVariants === true
                 ? "border-accent bg-accent/10 text-accent-dark"
-                : "border-neutral/30 bg-white text-neutral-dark hover:border-neutral"
+                : "border-neutral/30 bg-surface text-neutral-dark hover:border-neutral"
           )}
         >
           <span
@@ -141,8 +141,8 @@ export default function FiltersBar({ filters, onChange, collections = [] }: Filt
             className={cn(
               "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
               idx === activePricePreset
-                ? "border-primary bg-primary text-white"
-                : "border-neutral/30 bg-white text-neutral-dark hover:border-neutral hover:bg-neutral/5"
+                ? "border-primary bg-solid text-white"
+                : "border-neutral/30 bg-surface text-neutral-dark hover:border-neutral hover:bg-neutral/5"
             )}
           >
             {preset.label}

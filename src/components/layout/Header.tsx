@@ -20,17 +20,17 @@ export default function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-neutral/15 bg-white/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-50 border-b border-neutral/15 bg-surface/95 backdrop-blur-sm">
       <div className="mx-auto max-w-7xl flex items-center justify-between px-4 sm:px-6 h-16">
           {/* Logo + wordmark: goes to the main MieTech site */}
           <a
             href={MAIN_SITE_URL}
             className="flex items-center gap-3 group"
-            aria-label="MIETech home"
+            aria-label="MieTech home"
           >
             <Image
               src="/logo.png"
-              alt="MIETech logo"
+              alt="MieTech logo"
               width={36}
               height={36}
               className="transition-transform group-hover:scale-105"
@@ -38,7 +38,7 @@ export default function Header() {
             />
             <div className="flex flex-col leading-none">
               <span className="text-lg font-bold text-primary tracking-tight">
-                MIETech
+                MieTech
               </span>
               <span className="text-[10px] text-neutral tracking-widest uppercase">
                 Making It Easier

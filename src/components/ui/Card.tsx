@@ -10,7 +10,7 @@ export default function Card({ children, className, as: Tag = "div" }: CardProps
   return (
     <Tag
       className={cn(
-        "rounded-xl border border-neutral/15 bg-white shadow-sm overflow-hidden",
+        "rounded-xl border border-neutral/15 bg-surface shadow-sm overflow-hidden",
         "transition-shadow hover:shadow-md",
         className
       )}

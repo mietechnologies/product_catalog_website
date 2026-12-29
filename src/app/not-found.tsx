@@ -19,7 +19,7 @@ export default function NotFound() {
 
         <Link
           href="/"
-          className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-white hover:bg-primary-light transition-colors"
+          className="inline-flex items-center gap-2 rounded-lg bg-solid px-5 py-2.5 text-sm font-medium text-white hover:bg-solid-hover transition-colors"
         >
           <svg
             className="h-4 w-4"

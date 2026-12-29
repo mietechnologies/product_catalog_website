@@ -1,6 +1,6 @@
-# MIETech Product Catalog — POC
+# MieTech Product Catalog — POC
 
-A proof-of-concept product catalog website for **MIETech / MIETechnologies** ("Making It Easier"), showcasing 3D-printed tabletop miniatures for the D&D audience.
+A proof-of-concept product catalog website for **MieTech / MieTechnologies** ("Making It Easier"), showcasing 3D-printed tabletop miniatures for the D&D audience.
 
 Built with **Next.js 16 App Router**, **TypeScript**, and **Tailwind CSS v4**.
 

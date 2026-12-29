@@ -16,7 +16,7 @@ export default function Select({
   return (
     <select
       className={cn(
-        "rounded-lg border border-neutral/30 bg-white px-3 py-2 text-sm",
+        "rounded-lg border border-neutral/30 bg-surface px-3 py-2 text-sm",
         "hover:border-neutral",
         "focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none",
         "disabled:pointer-events-none disabled:opacity-50",
