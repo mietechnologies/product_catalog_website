@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
+import ContactUsButton from "@/components/catalog/ContactUsButton";
 import SearchBar from "@/components/catalog/SearchBar";
 import FiltersBar from "@/components/catalog/FiltersBar";
 import ProductGrid from "@/components/catalog/ProductGrid";
@@ -163,11 +164,14 @@ function CatalogPageInner() {
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8 space-y-6">
       {/* Page title */}
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">Product Catalog</h1>
-        <p className="text-sm text-neutral mt-1">
-          High-quality 3D prints, from tabletop miniatures to figurines, toys, and decor.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Product Catalog</h1>
+          <p className="text-sm text-neutral mt-1">
+            High-quality 3D prints, from tabletop miniatures to figurines, toys, and decor.
+          </p>
+        </div>
+        <ContactUsButton />
       </div>
 
       {/* Product type tabs */}

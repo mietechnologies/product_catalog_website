@@ -79,7 +79,8 @@ src/
 │   │   ├── SearchBar.tsx
 │   │   ├── FiltersBar.tsx
 │   │   ├── ProductGrid.tsx
-│   │   └── ProductCard.tsx
+│   │   ├── ProductCard.tsx
+│   │   └── ContactUsButton.tsx
 │   ├── item/               # Item detail components
 │   │   ├── VariantList.tsx
 │   │   └── VariantDetailPanel.tsx
@@ -88,7 +89,8 @@ src/
 │   │   ├── Gallery.tsx
 │   │   └── PriceBlock.tsx
 │   └── layout/
-│       └── Header.tsx
+│       ├── Header.tsx
+│       └── Footer.tsx      # Contact info and social links
 │
 ├── data/
 │   └── seed.ts             # All product/item seed data
@@ -143,6 +145,10 @@ Add a new entry to the `standaloneProducts` array:
 2. Add a `BaseItem` entry to the `baseItems` array referencing those variants.
 
 ---
+
+## Contact Info
+
+The footer and the **Contact Us** button read the main site's public `GET /api/site/contact-info`, so the email, phone, and social links are edited in the main MieTech admin panel. If the request fails, both fall back to `contact@mietechnologies.com`.
 
 ## Feature Flags
 

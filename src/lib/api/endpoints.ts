@@ -54,6 +54,9 @@ export const endpoints = {
   variantImageOrder: (productCode: string) =>
     `${ADMIN_CATALOG}/${encodeURIComponent(productCode)}/images/order`,
 
+  /** GET /api/site/contact-info — the main site's public, admin-managed contact details */
+  contactInfo: () => `${BASE_URL}/api/site/contact-info`,
+
   /** POST /api/auth/login — shared MieTech sign-in (sets the session cookie) */
   login: () => `${BASE_URL}/api/auth/login`,
 
