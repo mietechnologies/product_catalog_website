@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
 import { ToastProvider } from "@/components/ui/Toast";
 import { AuthProvider } from "@/lib/auth/AuthContext";
 
@@ -22,11 +23,7 @@ export default function RootLayout({
           <AuthProvider>
             <Header />
             <main className="flex-1">{children}</main>
-            <footer className="border-t border-neutral/15 bg-surface py-6">
-              <div className="mx-auto max-w-7xl px-4 sm:px-6 text-center text-xs text-neutral">
-                MieTechnologies &mdash; Making It Easier
-              </div>
-            </footer>
+            <Footer />
           </AuthProvider>
         </ToastProvider>
       </body>
