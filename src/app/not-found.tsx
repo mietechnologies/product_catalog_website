@@ -13,7 +13,7 @@ export default function NotFound() {
           Page not found
         </h1>
         <p className="text-sm text-neutral mb-8">
-          The miniature you&apos;re looking for doesn&apos;t exist in our catalog. It may have
+          The product you&apos;re looking for doesn&apos;t exist in our catalog. It may have
           been moved or the link might be incorrect.
         </p>
 

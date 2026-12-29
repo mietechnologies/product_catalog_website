@@ -5,9 +5,9 @@ import { ToastProvider } from "@/components/ui/Toast";
 import { AuthProvider } from "@/lib/auth/AuthContext";
 
 export const metadata: Metadata = {
-  title: "MieTech — 3D-Printed Tabletop Miniatures",
+  title: "MieTech — 3D-Printed Products",
   description:
-    "Browse the MieTech catalog of high-quality 3D-printed miniatures for D&D and tabletop gaming.",
+    "Browse the MieTech catalog of high-quality 3D prints, from tabletop miniatures to figurines, toys, and decor.",
 };
 
 export default function RootLayout({
