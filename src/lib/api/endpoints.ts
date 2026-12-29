@@ -57,6 +57,18 @@ export const endpoints = {
   /** GET /api/site/contact-info — the main site's public, admin-managed contact details */
   contactInfo: () => `${BASE_URL}/api/site/contact-info`,
 
+  /** GET lists, POST uploads private proof of licensing (admin) */
+  licenseProofs: (productCode: string) =>
+    `${ADMIN_CATALOG}/${encodeURIComponent(productCode)}/license-proofs`,
+
+  /** DELETE /api/admin/catalog/products/:productCode/license-proofs/:id (admin) */
+  licenseProof: (productCode: string, proofId: string) =>
+    `${ADMIN_CATALOG}/${encodeURIComponent(productCode)}/license-proofs/${encodeURIComponent(proofId)}`,
+
+  /** GET one proof file; the session cookie goes with the link (admin) */
+  licenseProofFile: (productCode: string, proofId: string) =>
+    `${ADMIN_CATALOG}/${encodeURIComponent(productCode)}/license-proofs/${encodeURIComponent(proofId)}/file`,
+
   /** POST /api/auth/login — shared MieTech sign-in (sets the session cookie) */
   login: () => `${BASE_URL}/api/auth/login`,
 

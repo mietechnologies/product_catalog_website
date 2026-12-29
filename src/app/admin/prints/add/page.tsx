@@ -4,12 +4,17 @@ import { FormEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Card from "@/components/ui/Card";
 import Input from "@/components/ui/Input";
+import ProofFileInput from "@/components/admin/ProofFileInput";
+import AttributionFields, {
+  isAttributionValid,
+  toAttribution,
+  toAttributionForm,
+} from "@/components/admin/AttributionFields";
 import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { createPrint, uploadVariantImages } from "@/lib/api/client";
-import { isHttpUrl } from "@/lib/utils";
+import { createPrint, uploadLicenseProofs, uploadVariantImages } from "@/lib/api/client";
 import { PRINT_CATEGORIES, type CreatePrintPayload } from "@/lib/types";
 
 const categoryOptions = PRINT_CATEGORIES.map((c) => ({ value: c, label: c }));
@@ -32,8 +37,8 @@ export default function AddPrintPage() {
   const [category, setCategory] = useState("");
   const [collections, setCollections] = useState("");
   const [fileName, setFileName] = useState("");
-  const [creator, setCreator] = useState("");
-  const [modelUrl, setModelUrl] = useState("");
+  const [attribution, setAttribution] = useState(() => toAttributionForm());
+  const [proofFiles, setProofFiles] = useState<File[]>([]);
   const [cost, setCost] = useState("");
   const [wholesale, setWholesale] = useState("");
   const [msrp, setMsrp] = useState("");
@@ -56,13 +61,13 @@ export default function AddPrintPage() {
     );
   }
 
-  const modelUrlInvalid = modelUrl.trim() !== "" && !isHttpUrl(modelUrl.trim());
+  const creditPayload = toAttribution(attribution);
 
   const canSubmit =
     name.trim() !== "" &&
     category !== "" &&
     fileName.trim() !== "" &&
-    !modelUrlInvalid;
+    isAttributionValid(attribution);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -85,12 +90,7 @@ export default function AddPrintPage() {
       category,
       fileName: fileName.trim(),
       ...(collectionList.length > 0 && { collections: collectionList }),
-      ...((creator.trim() || modelUrl.trim()) && {
-        attribution: {
-          ...(creator.trim() && { creator: creator.trim() }),
-          ...(modelUrl.trim() && { modelUrl: modelUrl.trim() }),
-        },
-      }),
+      ...(creditPayload && { attribution: creditPayload }),
       ...(Object.keys(price).length > 0 && { price }),
     };
 
@@ -103,6 +103,15 @@ export default function AddPrintPage() {
     }
 
     const productCode = result.data.product.productCode ?? "";
+
+    const proofCode = result.data.product.productCode;
+    if (proofFiles.length > 0 && proofCode) {
+      setLoadingText("Saving license proof…");
+      const proofResult = await uploadLicenseProofs(proofCode, proofFiles);
+      if (!proofResult.ok) {
+        toast(`License proof upload failed: ${proofResult.error}`, "error");
+      }
+    }
 
     if (files.length > 0) {
       setLoadingText("Uploading images…");
@@ -331,44 +340,12 @@ export default function AddPrintPage() {
             in-house models.
           </p>
 
-          <div className="space-y-4">
-            <div>
-              <label
-                htmlFor="attributionCreator"
-                className="block text-sm font-medium text-neutral-dark mb-1"
-              >
-                Creator
-              </label>
-              <Input
-                id="attributionCreator"
-                value={creator}
-                onChange={(e) => setCreator(e.target.value)}
-                placeholder="e.g. Jane Sculptor"
-              />
-            </div>
+          <AttributionFields value={attribution} onChange={setAttribution} idPrefix="attribution" />
 
-            <div>
-              <label
-                htmlFor="attributionModelUrl"
-                className="block text-sm font-medium text-neutral-dark mb-1"
-              >
-                Model URL
-              </label>
-              <Input
-                id="attributionModelUrl"
-                type="url"
-                value={modelUrl}
-                onChange={(e) => setModelUrl(e.target.value)}
-                placeholder="https://…"
-                aria-invalid={modelUrlInvalid}
-              />
-              {modelUrlInvalid && (
-                <p className="mt-1 text-xs text-red-600">
-                  Model URL must start with http:// or https://
-                </p>
-              )}
-            </div>
-          </div>
+          <label htmlFor="licenseProof" className="block text-sm font-medium text-neutral-dark mt-3 mb-1">
+            Proof of licensing <span className="font-normal text-neutral">(only admins can see it)</span>
+          </label>
+          <ProofFileInput id="licenseProof" onSelect={setProofFiles} />
         </Card>
 
         <Button

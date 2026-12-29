@@ -187,6 +187,9 @@ export const baseItems: BaseItem[] = ([
     attribution: {
       creator: "Example Sculpts",
       modelUrl: "https://www.example.com/models/red-dragon",
+      creatorUrl: "https://www.example.com/creators/example-sculpts",
+      license: "CC BY 4.0",
+      downloadedOn: "2026-10-30",
     },
   },
   {

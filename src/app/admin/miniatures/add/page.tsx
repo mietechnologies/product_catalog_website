@@ -4,12 +4,17 @@ import { FormEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Card from "@/components/ui/Card";
 import Input from "@/components/ui/Input";
+import ProofFileInput from "@/components/admin/ProofFileInput";
+import AttributionFields, {
+  isAttributionValid,
+  toAttribution,
+  toAttributionForm,
+} from "@/components/admin/AttributionFields";
 import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { createMiniature, uploadVariantImages } from "@/lib/api/client";
-import { isHttpUrl } from "@/lib/utils";
+import { createMiniature, uploadLicenseProofs, uploadVariantImages } from "@/lib/api/client";
 import {
   CREATURE_TYPES,
   PRODUCT_SIZES,
@@ -51,8 +56,8 @@ export default function AddMiniaturePage() {
   const [baseName, setBaseName] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("");
-  const [creator, setCreator] = useState("");
-  const [modelUrl, setModelUrl] = useState("");
+  const [attribution, setAttribution] = useState(() => toAttributionForm());
+  const [proofFiles, setProofFiles] = useState<File[]>([]);
   const [variants, setVariants] = useState<VariantForm[]>([emptyVariant()]);
   const [loading, setLoading] = useState(false);
   const [loadingText, setLoadingText] = useState("Creating…");
@@ -72,12 +77,12 @@ export default function AddMiniaturePage() {
     );
   }
 
-  const modelUrlInvalid = modelUrl.trim() !== "" && !isHttpUrl(modelUrl.trim());
+  const creditPayload = toAttribution(attribution);
 
   const canSubmit =
     baseName.trim() !== "" &&
     category !== "" &&
-    !modelUrlInvalid &&
+    isAttributionValid(attribution) &&
     variants.every(
       (v) => v.name.trim() !== "" && v.size !== "" && v.fileName.trim() !== "",
     );
@@ -112,12 +117,7 @@ export default function AddMiniaturePage() {
       baseName: baseName.trim(),
       ...(description.trim() && { description: description.trim() }),
       category,
-      ...((creator.trim() || modelUrl.trim()) && {
-        attribution: {
-          ...(creator.trim() && { creator: creator.trim() }),
-          ...(modelUrl.trim() && { modelUrl: modelUrl.trim() }),
-        },
-      }),
+      ...(creditPayload && { attribution: creditPayload }),
       variants: variants.map((v) => {
         const price: Record<string, number> = {};
         if (v.cost) price.cost = parseFloat(v.cost);
@@ -140,6 +140,15 @@ export default function AddMiniaturePage() {
       setLoading(false);
       toast(result.error, "error");
       return;
+    }
+
+    const proofCode = result.data.product.variants[0]?.productCode;
+    if (proofFiles.length > 0 && proofCode) {
+      setLoadingText("Saving license proof…");
+      const proofResult = await uploadLicenseProofs(proofCode, proofFiles);
+      if (!proofResult.ok) {
+        toast(`License proof upload failed: ${proofResult.error}`, "error");
+      }
     }
 
     // Upload images for variants that have files selected
@@ -251,44 +260,12 @@ export default function AddMiniaturePage() {
             in-house models.
           </p>
 
-          <div className="space-y-4">
-            <div>
-              <label
-                htmlFor="attributionCreator"
-                className="block text-sm font-medium text-neutral-dark mb-1"
-              >
-                Creator
-              </label>
-              <Input
-                id="attributionCreator"
-                value={creator}
-                onChange={(e) => setCreator(e.target.value)}
-                placeholder="e.g. Jane Sculptor"
-              />
-            </div>
+          <AttributionFields value={attribution} onChange={setAttribution} idPrefix="attribution" />
 
-            <div>
-              <label
-                htmlFor="attributionModelUrl"
-                className="block text-sm font-medium text-neutral-dark mb-1"
-              >
-                Model URL
-              </label>
-              <Input
-                id="attributionModelUrl"
-                type="url"
-                value={modelUrl}
-                onChange={(e) => setModelUrl(e.target.value)}
-                placeholder="https://…"
-                aria-invalid={modelUrlInvalid}
-              />
-              {modelUrlInvalid && (
-                <p className="mt-1 text-xs text-red-600">
-                  Model URL must start with http:// or https://
-                </p>
-              )}
-            </div>
-          </div>
+          <label htmlFor="licenseProof" className="block text-sm font-medium text-neutral-dark mt-3 mb-1">
+            Proof of licensing <span className="font-normal text-neutral">(only admins can see it)</span>
+          </label>
+          <ProofFileInput id="licenseProof" onSelect={setProofFiles} />
         </Card>
 
         {/* ── Variants ──────────────────────────────────────── */}

@@ -25,6 +25,7 @@ import type {
   CreateProductResponse,
   CreatePrintPayload,
   CreatureType,
+  LicenseProofsResponse,
   Product,
   ProductMeta,
   ProductSize,
@@ -661,4 +662,40 @@ export async function updateVariant(
     },
     body: JSON.stringify(updates),
   });
+}
+
+/** List a product's private proof-of-license files (admin only) */
+export async function listLicenseProofs(
+  productCode: string
+): Promise<ApiResult<LicenseProofsResponse>> {
+  return fetchJson(endpoints.licenseProofs(productCode));
+}
+
+/** Upload proof files, unchanged, with an optional note (admin only, multipart) */
+export async function uploadLicenseProofs(
+  productCode: string,
+  files: File[],
+  note?: string
+): Promise<ApiResult<LicenseProofsResponse>> {
+  const form = new FormData();
+  for (const file of files) form.append("proofs", file);
+  if (note?.trim()) form.append("note", note.trim());
+  return fetchJson(endpoints.licenseProofs(productCode), { method: "POST", body: form });
+}
+
+/** Delete one proof file (admin only). The response has no body. */
+export async function deleteLicenseProof(
+  productCode: string,
+  proofId: string
+): Promise<ApiResult<null>> {
+  try {
+    const res = await fetch(endpoints.licenseProof(productCode, proofId), {
+      method: "DELETE",
+      credentials: "include",
+    });
+    if (!res.ok) return readError(res);
+    return { ok: true, data: null };
+  } catch (err) {
+    return { ok: false, error: (err as Error).message, status: 0 };
+  }
 }

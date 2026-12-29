@@ -5,14 +5,20 @@ import { createPortal } from "react-dom";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useToast } from "@/components/ui/Toast";
 import { updateVariant } from "@/lib/api/client";
-import { cn, isHttpUrl } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { PRODUCT_SIZES } from "@/lib/types";
 import type { Attribution, UpdateVariantPayload } from "@/lib/types";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
+import LicenseProofs from "./LicenseProofs";
 import PhotoManager from "./PhotoManager";
+import AttributionFields, {
+  isAttributionValid,
+  toAttribution,
+  toAttributionForm,
+} from "./AttributionFields";
 
 interface EditVariantInitial {
   name: string;
@@ -56,10 +62,9 @@ export default function EditVariantModal({
   const [cost, setCost] = useState(initial.cost ? String(initial.cost) : "");
   const [wholesale, setWholesale] = useState(initial.wholesale ? String(initial.wholesale) : "");
   const [msrp, setMsrp] = useState(initial.msrp ? String(initial.msrp) : "");
-  const initialCreator = initial.attribution?.creator ?? "";
-  const initialModelUrl = initial.attribution?.modelUrl ?? "";
-  const [creator, setCreator] = useState(initialCreator);
-  const [modelUrl, setModelUrl] = useState(initialModelUrl);
+  const initialAttribution = toAttributionForm(initial.attribution);
+  const initialAttributionKey = JSON.stringify(initialAttribution);
+  const [attribution, setAttribution] = useState(initialAttribution);
 
   useEffect(() => setMounted(true), []);
 
@@ -71,12 +76,10 @@ export default function EditVariantModal({
     setCost(initial.cost ? String(initial.cost) : "");
     setWholesale(initial.wholesale ? String(initial.wholesale) : "");
     setMsrp(initial.msrp ? String(initial.msrp) : "");
-    setCreator(initialCreator);
-    setModelUrl(initialModelUrl);
-  }, [initial.name, initial.description, initial.size, initial.cost, initial.wholesale, initial.msrp, initialCreator, initialModelUrl]);
+    setAttribution(JSON.parse(initialAttributionKey));
+  }, [initial.name, initial.description, initial.size, initial.cost, initial.wholesale, initial.msrp, initialAttributionKey]);
 
-  const trimmedModelUrl = modelUrl.trim();
-  const modelUrlInvalid = trimmedModelUrl !== "" && !isHttpUrl(trimmedModelUrl);
+  const attributionInvalid = !isAttributionValid(attribution);
 
   async function handleSave() {
     if (!auth) return;
@@ -98,15 +101,9 @@ export default function EditVariantModal({
 
     if (Object.keys(priceChanges).length > 0) payload.price = priceChanges;
 
-    const trimmedCreator = creator.trim();
-    if (trimmedCreator !== initialCreator || trimmedModelUrl !== initialModelUrl) {
-      payload.attribution =
-        trimmedCreator || trimmedModelUrl
-          ? {
-              ...(trimmedCreator && { creator: trimmedCreator }),
-              ...(trimmedModelUrl && { modelUrl: trimmedModelUrl }),
-            }
-          : null;
+    const credit = toAttribution(attribution);
+    if (JSON.stringify(credit) !== JSON.stringify(toAttribution(initialAttribution))) {
+      payload.attribution = credit;
     }
 
     if (Object.keys(payload).length === 0) {
@@ -245,36 +242,11 @@ export default function EditVariantModal({
                   Credits the 3D model&apos;s creator. Applies to all variants. Leave blank for in-house models.
                 </p>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label htmlFor="edit-attribution-creator" className="block text-sm font-medium text-gray-700 mb-1">
-                    Creator
-                  </label>
-                  <Input
-                    id="edit-attribution-creator"
-                    value={creator}
-                    onChange={(e) => setCreator(e.target.value)}
-                    placeholder="e.g. Jane Sculptor"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="edit-attribution-url" className="block text-sm font-medium text-gray-700 mb-1">
-                    Model URL
-                  </label>
-                  <Input
-                    id="edit-attribution-url"
-                    type="url"
-                    value={modelUrl}
-                    onChange={(e) => setModelUrl(e.target.value)}
-                    placeholder="https://…"
-                    aria-invalid={modelUrlInvalid}
-                  />
-                </div>
-              </div>
-              {modelUrlInvalid && (
-                <p className="text-xs text-red-600">Model URL must start with http:// or https://</p>
-              )}
+              <AttributionFields value={attribution} onChange={setAttribution} idPrefix="edit-attribution" />
             </div>
+
+            {/* Proof of licensing (saved immediately, like photos) */}
+            <LicenseProofs productCode={productCode} />
 
             {/* Photos (saved immediately, independent of Save/Cancel) */}
             <PhotoManager
@@ -289,7 +261,7 @@ export default function EditVariantModal({
               <Button variant="ghost" onClick={onClose} disabled={saving}>
                 Cancel
               </Button>
-              <Button onClick={handleSave} disabled={saving || modelUrlInvalid}>
+              <Button onClick={handleSave} disabled={saving || attributionInvalid}>
                 {saving ? "Saving…" : "Save"}
               </Button>
             </div>
