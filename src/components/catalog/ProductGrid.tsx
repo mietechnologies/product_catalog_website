@@ -62,7 +62,7 @@ export default function ProductGrid({
           Unable to load catalog
         </h3>
         <p className="text-sm text-neutral max-w-xs mb-6">
-          We couldn&apos;t fetch the miniatures right now. This might be a
+          We couldn&apos;t fetch the products right now. This might be a
           connection issue with the server.
         </p>
         {onRetry && (
@@ -114,7 +114,7 @@ export default function ProductGrid({
               </svg>
             </div>
             <h3 className="text-lg font-semibold text-gray-900 mb-2">
-              No miniatures found
+              No products found
             </h3>
             <p className="text-sm text-neutral max-w-xs mb-6">
               No results match your current search and filters.
@@ -150,8 +150,8 @@ export default function ProductGrid({
               The catalog is empty
             </h3>
             <p className="text-sm text-neutral max-w-xs">
-              There are no miniatures in the catalog yet.
-              Check back soon — new models are added regularly.
+              There are no products in the catalog yet.
+              Check back soon — new products are added regularly.
             </p>
           </>
         )}
