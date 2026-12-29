@@ -5,9 +5,9 @@ import { ToastProvider } from "@/components/ui/Toast";
 import { AuthProvider } from "@/lib/auth/AuthContext";
 
 export const metadata: Metadata = {
-  title: "MIETech — 3D-Printed Tabletop Miniatures",
+  title: "MieTech — 3D-Printed Tabletop Miniatures",
   description:
-    "Browse the MIETech catalog of high-quality 3D-printed miniatures for D&D and tabletop gaming.",
+    "Browse the MieTech catalog of high-quality 3D-printed miniatures for D&D and tabletop gaming.",
 };
 
 export default function RootLayout({
@@ -24,7 +24,7 @@ export default function RootLayout({
             <main className="flex-1">{children}</main>
             <footer className="border-t border-neutral/15 bg-surface py-6">
               <div className="mx-auto max-w-7xl px-4 sm:px-6 text-center text-xs text-neutral">
-                MIETechnologies &mdash; Making It Easier
+                MieTechnologies &mdash; Making It Easier
               </div>
             </footer>
           </AuthProvider>

@@ -26,11 +26,11 @@ export default function Header() {
           <a
             href={MAIN_SITE_URL}
             className="flex items-center gap-3 group"
-            aria-label="MIETech home"
+            aria-label="MieTech home"
           >
             <Image
               src="/logo.png"
-              alt="MIETech logo"
+              alt="MieTech logo"
               width={36}
               height={36}
               className="transition-transform group-hover:scale-105"
@@ -38,7 +38,7 @@ export default function Header() {
             />
             <div className="flex flex-col leading-none">
               <span className="text-lg font-bold text-primary tracking-tight">
-                MIETech
+                MieTech
               </span>
               <span className="text-[10px] text-neutral tracking-widest uppercase">
                 Making It Easier

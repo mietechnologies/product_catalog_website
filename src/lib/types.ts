@@ -1,4 +1,4 @@
-/** Core product types for the MIETech catalog */
+/** Core product types for the MieTech catalog */
 
 /** Kinds of product the catalog sells. Matches `productType` on the backend. */
 export type ProductType = "miniature" | "print";
