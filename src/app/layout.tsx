@@ -22,7 +22,7 @@ export default function RootLayout({
           <AuthProvider>
             <Header />
             <main className="flex-1">{children}</main>
-            <footer className="border-t border-neutral/15 bg-white py-6">
+            <footer className="border-t border-neutral/15 bg-surface py-6">
               <div className="mx-auto max-w-7xl px-4 sm:px-6 text-center text-xs text-neutral">
                 MIETechnologies &mdash; Making It Easier
               </div>

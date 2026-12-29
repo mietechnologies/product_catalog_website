@@ -11,6 +11,14 @@
   --color-neutral-light: #a0a0a0;
   --color-neutral-dark: #505050;
 
+  /* Backgrounds that change with the theme. Keep --color-white for text on
+     solid color, and --color-primary for text and borders. */
+  --color-surface: #ffffff;
+  --color-solid: #014878;
+  --color-solid-hover: #0369a8;
+  --color-solid-active: #013358;
+  --color-menu: #013358;
+
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -24,6 +32,10 @@
 /* Smooth page transitions */
 html {
   scroll-behavior: smooth;
+}
+
+html {
+  color-scheme: light;
 }
 
 body {
@@ -44,4 +56,74 @@ body {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-neutral);
+}
+
+/* Dark theme: follows the system setting, like mietechnologies.com (same
+   palette). Redefining the color variables recolors the utilities that use
+   them, so components don't need dark: variants. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-surface: #0f1c29;
+    --color-solid: #126198;
+    --color-solid-hover: #1a73b0;
+    --color-solid-active: #0e4f7d;
+    --color-menu: #0d1a26;
+
+    --color-primary: #69b8ee;
+    --color-primary-light: #8fcbf4;
+    --color-primary-dark: #eef6fd;
+    --color-accent-dark: #ffb55c;
+    --color-neutral: #9cb3c7;
+    --color-neutral-light: #7d94a8;
+    --color-neutral-dark: #c3d3e1;
+
+    --color-gray-50: #132231;
+    --color-gray-100: #182a3b;
+    --color-gray-400: #8499ac;
+    --color-gray-700: #d3e0eb;
+    --color-gray-900: #eef6fd;
+    --color-zinc-100: #1b2733;
+    --color-zinc-500: #a5b0bb;
+
+    --color-red-50: #321a1f;
+    --color-red-200: #6b2d38;
+    --color-red-300: #8c3a48;
+    --color-red-600: #ff8f9f;
+    --color-red-700: #ffa8b4;
+    --color-red-800: #ffc2ca;
+    --color-green-50: #122b20;
+    --color-green-100: #173728;
+    --color-green-300: #2c6b4c;
+    --color-green-600: #6fd3a0;
+    --color-green-700: #8ee0b2;
+    --color-green-800: #b4ecce;
+
+    --color-amber-50: #30250f;
+    --color-amber-600: #fbbf4c;
+    --color-orange-50: #33210f;
+    --color-yellow-50: #2e2a10;
+    --color-emerald-50: #112c24;
+    --color-sky-50: #102738;
+    --color-blue-50: #14233c;
+    --color-rose-50: #32191f;
+  }
+
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    color: #eaf3fb;
+    background-color: #0b1620;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #0b1620;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #33485c;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #4a6278;
+  }
 }

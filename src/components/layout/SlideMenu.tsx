@@ -41,7 +41,7 @@ export default function SlideMenu({ open, onClose }: SlideMenuProps) {
       {/* Panel */}
       <div
         className={cn(
-          "fixed inset-y-0 right-0 z-[70] w-72 bg-primary-dark shadow-xl transition-all duration-300",
+          "fixed inset-y-0 right-0 z-[70] w-72 bg-menu shadow-xl transition-all duration-300",
           open ? "translate-x-0" : "translate-x-full",
         )}
       >
