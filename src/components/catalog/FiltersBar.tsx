@@ -17,9 +17,52 @@ interface FiltersBarProps {
   onChange: (filters: Partial<CatalogFilters>) => void;
   /** Collections in use, for the collection filter */
   collections?: string[];
+  /** Admins only: offer to include archived products */
+  canShowArchived?: boolean;
 }
 
-export default function FiltersBar({ filters, onChange, collections = [] }: FiltersBarProps) {
+function FilterToggle({
+  label,
+  ariaLabel,
+  checked,
+  onChange,
+}: {
+  label: string;
+  ariaLabel: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={ariaLabel}
+      onClick={() => onChange(!checked)}
+      className={cn(
+        "flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors",
+        checked
+          ? "border-accent bg-accent/10 text-accent-dark"
+          : "border-neutral/30 bg-surface text-neutral-dark hover:border-neutral"
+      )}
+    >
+      <span
+        className={cn(
+          "inline-block h-3 w-3 rounded-full transition-colors",
+          checked ? "bg-accent" : "bg-neutral/30"
+        )}
+      />
+      {label}
+    </button>
+  );
+}
+
+export default function FiltersBar({
+  filters,
+  onChange,
+  collections = [],
+  canShowArchived = false,
+}: FiltersBarProps) {
   const { productType } = filters;
   // Size and variants only apply to miniatures
   const showMiniatureFilters = productType !== "print";
@@ -82,32 +125,22 @@ export default function FiltersBar({ filters, onChange, collections = [] }: Filt
 
         {/* Has Variants toggle */}
         {showMiniatureFilters && (
-          <button
-            type="button"
-            role="switch"
-            aria-checked={filters.hasVariants === true}
-            aria-label="Show only items with variants"
-            onClick={() =>
-              onChange({
-                hasVariants:
-                  filters.hasVariants === true ? undefined : true,
-              })
-            }
-            className={cn(
-              "flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors",
-              filters.hasVariants === true
-                ? "border-accent bg-accent/10 text-accent-dark"
-                : "border-neutral/30 bg-surface text-neutral-dark hover:border-neutral"
-          )}
-        >
-          <span
-            className={cn(
-              "inline-block h-3 w-3 rounded-full transition-colors",
-              filters.hasVariants === true ? "bg-accent" : "bg-neutral/30"
-            )}
+          <FilterToggle
+            label="Has Variants"
+            ariaLabel="Show only items with variants"
+            checked={filters.hasVariants === true}
+            onChange={(on) => onChange({ hasVariants: on || undefined })}
           />
-          Has Variants
-        </button>
+        )}
+
+        {/* Archived products (admins) */}
+        {canShowArchived && (
+          <FilterToggle
+            label="Show Archived"
+            ariaLabel="Show archived products"
+            checked={filters.includeArchived === true}
+            onChange={(on) => onChange({ includeArchived: on || undefined })}
+          />
         )}
 
         {/* Sort */}

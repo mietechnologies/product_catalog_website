@@ -195,18 +195,8 @@ function CatalogPageInner() {
         filters={filters}
         onChange={updateFilters}
         collections={collections}
+        canShowArchived={auth?.user.role === "admin"}
       />
-
-      {auth?.user.role === "admin" && (
-        <label className="flex w-fit items-center gap-2 text-sm text-neutral-dark">
-          <input
-            type="checkbox"
-            checked={filters.includeArchived ?? false}
-            onChange={(e) => updateFilters({ includeArchived: e.target.checked || undefined })}
-          />
-          Show archived products
-        </label>
-      )}
 
       {/* Results */}
       <ProductGrid
