@@ -42,6 +42,10 @@ export const endpoints = {
   deleteProduct: (productCode: string) =>
     `${ADMIN_CATALOG}/${encodeURIComponent(productCode)}`,
 
+  /** PUT /api/admin/catalog/products/:productCode/archive — archive or restore the whole product (admin) */
+  productArchive: (productCode: string) =>
+    `${ADMIN_CATALOG}/${encodeURIComponent(productCode)}/archive`,
+
   /** POST /api/admin/catalog/products/:productCode/variants — add a variant to a miniature (admin) */
   addVariant: (productCode: string) =>
     `${ADMIN_CATALOG}/${encodeURIComponent(productCode)}/variants`,

@@ -15,6 +15,7 @@ import { fetchProduct } from "@/lib/api/client";
 import ImageUpload from "@/components/admin/ImageUpload";
 import EditVariantModal from "@/components/admin/EditVariantModal";
 import AddVariantModal from "@/components/admin/AddVariantModal";
+import ArchiveProductButton from "@/components/admin/ArchiveProductButton";
 import DeleteProductButton from "@/components/admin/DeleteProductButton";
 import type { BreadcrumbItem } from "@/components/product/Breadcrumbs";
 import type { Product } from "@/lib/types";
@@ -147,6 +148,7 @@ export default function ProductPage() {
 
           {/* Badges */}
           <div className="flex flex-wrap gap-2">
+            {product.archived && <Badge variant="outline">Archived: hidden from customers</Badge>}
             {product.size && <Badge variant="outline">{product.size}</Badge>}
             <Badge>{product.category}</Badge>
             {product.collections.map((c) => (
@@ -179,7 +181,7 @@ export default function ProductPage() {
           {/* Price + purchase placeholder */}
           <PriceBlock price={product.price} />
 
-          {/* Admin: Edit Details + Add Variant + Delete */}
+          {/* Admin: Edit Details, Add Variant, Archive, Delete */}
           {auth?.user.role === "admin" && (
             <div className="flex flex-wrap gap-2">
               <Button variant="ghost" onClick={() => setEditOpen(true)}>
@@ -220,6 +222,12 @@ export default function ProductPage() {
                   Add Variant
                 </Button>
               )}
+              <ArchiveProductButton
+                productCode={product.productCode}
+                productName={product.baseName ?? product.name}
+                archived={product.archived ?? false}
+                onSuccess={loadProduct}
+              />
               <DeleteProductButton
                 productCode={product.productCode}
                 // Delete takes the whole miniature, so name that and not the variant

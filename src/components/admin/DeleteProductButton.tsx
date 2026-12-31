@@ -88,6 +88,7 @@ export default function DeleteProductButton({
                       Proof of licensing files stay on the server, and deleted product codes
                       aren&apos;t used again.
                     </p>
+                    <p>To only hide it from customers, archive it instead.</p>
                   </div>
                   <div className="flex justify-end gap-3 pt-2">
                     <Button variant="ghost" onClick={() => setOpen(false)} disabled={deleting} autoFocus>

@@ -65,6 +65,7 @@ export default function ProductCard({ entry }: ProductCardProps) {
 
           {/* Badges */}
           <div className="flex flex-wrap gap-1.5">
+            {entry.archived && <Badge>Archived</Badge>}
             <Badge variant="outline">{entry.size ?? entry.category}</Badge>
             {entry.hasVariants && (
               <Badge variant="accent">Has Variants</Badge>

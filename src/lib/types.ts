@@ -35,6 +35,8 @@ export interface ProductBase {
   creatureType?: CreatureType;
   attributes: Record<string, string>;
   attribution?: Attribution | null;
+  /** Hidden from customers; only admins ever receive an archived product */
+  archived?: boolean;
 }
 
 /** A standalone product OR a variant of a base item */
@@ -59,6 +61,7 @@ export interface BaseItem {
   variants: Product[];
   priceRange?: { min: number; max: number };
   attribution?: Attribution | null;
+  archived?: boolean;
 }
 
 /** Catalog listing card — flattened for grid display */
@@ -76,6 +79,7 @@ export interface CatalogEntry {
   creatureType?: CreatureType;
   hasVariants: boolean;
   type: "product" | "item"; // Determines navigation: /product/[slug] or /item/[slug]
+  archived?: boolean;
 }
 
 export type ProductSize =
@@ -182,6 +186,8 @@ export interface CatalogFilters {
   priceMin?: number;
   priceMax?: number;
   sort?: SortOption;
+  /** Admins only: also list archived products */
+  includeArchived?: boolean;
 }
 
 // ── Admin payload types ──────────────────────────────────────────────
@@ -271,6 +277,7 @@ export interface CatalogResponse {
 
 /** Shape of a single item returned by GET /api/catalog/products and GET /api/catalog/products/:productCode */
 export interface BackendProductItem {
+  archived?: boolean;
   productCode: string;
   productType: ProductType;
   baseName?: string;

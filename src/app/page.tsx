@@ -42,6 +42,7 @@ function CatalogPageInner() {
         ? Number(searchParams.get("pmax"))
         : undefined,
       sort: (searchParams.get("sort") ?? undefined) as SortOption | undefined,
+      includeArchived: searchParams.get("archived") === "true" ? true : undefined,
     };
   }
 
@@ -86,6 +87,7 @@ function CatalogPageInner() {
       if (f.priceMin !== undefined) params.set("pmin", String(f.priceMin));
       if (f.priceMax !== undefined) params.set("pmax", String(f.priceMax));
       if (f.sort) params.set("sort", f.sort);
+      if (f.includeArchived) params.set("archived", "true");
       const qs = params.toString();
       router.replace(qs ? `/?${qs}` : "/", { scroll: false });
     },
@@ -152,7 +154,11 @@ function CatalogPageInner() {
   }
 
   function clearFilters() {
-    const cleared: CatalogFilters = { sort: filters.sort, productType: filters.productType };
+    const cleared: CatalogFilters = {
+      sort: filters.sort,
+      productType: filters.productType,
+      includeArchived: filters.includeArchived,
+    };
     setFilters(cleared);
     pushFiltersToUrl(cleared);
   }
@@ -190,6 +196,17 @@ function CatalogPageInner() {
         onChange={updateFilters}
         collections={collections}
       />
+
+      {auth?.user.role === "admin" && (
+        <label className="flex w-fit items-center gap-2 text-sm text-neutral-dark">
+          <input
+            type="checkbox"
+            checked={filters.includeArchived ?? false}
+            onChange={(e) => updateFilters({ includeArchived: e.target.checked || undefined })}
+          />
+          Show archived products
+        </label>
+      )}
 
       {/* Results */}
       <ProductGrid

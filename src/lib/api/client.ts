@@ -118,6 +118,7 @@ function typeFields(item: BackendProductItem) {
     productType: item.productType,
     category: item.category,
     collections: item.collections ?? [],
+    archived: item.archived ?? false,
     ...(isMiniature && {
       size: item.size as ProductSize,
       creatureType: item.category as CreatureType,
@@ -166,6 +167,15 @@ function primaryImage(item: BackendProductItem): string {
 }
 
 /**
+ * Which catalog card an item belongs to. Archived items group separately, so a
+ * retired miniature never merges with a newer one of the same name.
+ */
+function groupKey(item: BackendProductItem): string {
+  if (item.productType !== "miniature") return item.productCode;
+  return `${item.archived ? "archived:" : ""}${baseNameOf(item)}`;
+}
+
+/**
  * Group a flat list of backend items by base name.
  * Only miniature variants are grouped; every print is its own group.
  * Returns Map<baseName, BackendProductItem[]>.
@@ -175,8 +185,7 @@ function groupByBaseName(
 ): Map<string, BackendProductItem[]> {
   const groups = new Map<string, BackendProductItem[]>();
   for (const item of items) {
-    const key =
-      item.productType === "miniature" ? baseNameOf(item) : item.productCode;
+    const key = groupKey(item);
     const existing = groups.get(key) ?? [];
     existing.push(item);
     groups.set(key, existing);
@@ -194,8 +203,12 @@ function groupsToCatalogEntries(
 ): CatalogEntry[] {
   const entries: CatalogEntry[] = [];
 
-  for (const variants of groups.values()) {
-    if (variants.length === 1) {
+  for (const [key, variants] of groups) {
+    // An active miniature of the same name owns the /item page, so an archived
+    // one links to its first variant instead.
+    const shadowed =
+      key.startsWith("archived:") && groups.has(baseNameOf(variants[0]));
+    if (variants.length === 1 || shadowed) {
       const item = variants[0];
       entries.push({
         slug: item.productCode,
@@ -247,6 +260,7 @@ function buildListParams(filters: CatalogFilters): URLSearchParams {
     params.set("minPrice", String(filters.priceMin));
   if (filters.priceMax !== undefined)
     params.set("maxPrice", String(filters.priceMax));
+  if (filters.includeArchived) params.set("includeArchived", "true");
   return params;
 }
 
@@ -261,6 +275,7 @@ function buildSearchParams(
   params.set("q", query);
   params.set("limit", "1000");
   if (filters.productType) params.set("productType", filters.productType);
+  if (filters.includeArchived) params.set("includeArchived", "true");
   // The search endpoint doesn't accept other filter params,
   // so remaining filters are applied client-side after grouping.
   return params;
@@ -454,16 +469,23 @@ export async function fetchItem(
   }
 
 
-  // Fetch all miniatures (only miniatures have variants) and find the group matching this slug
+  // Fetch all miniatures (only miniatures have variants) and find the group matching this slug.
+  // Admins can open archived ones; the backend ignores the flag for everyone else.
   const result = await fetchJson<BackendCatalogResponse>(
-    `${endpoints.products()}?productType=miniature&limit=1000`,
+    `${endpoints.products()}?productType=miniature&limit=1000&includeArchived=true`,
   );
   if (!result.ok) return result;
 
   const groups = groupByBaseName(result.data.items);
 
+  // Active groups first, so an archived namesake never takes over the page
+  const ordered = [...groups.values()].sort(
+    (a, b) => Number(a[0].archived ?? false) - Number(b[0].archived ?? false),
+  );
+
   // Find the group whose slugified base name matches
-  for (const [baseName, variants] of groups) {
+  for (const variants of ordered) {
+    const baseName = baseNameOf(variants[0]);
     if (toSlug(baseName) === slug) {
       const itemSlug = toSlug(baseName);
       const prices = variants.map((v) => v.msrp).filter((p) => p > 0);
@@ -515,7 +537,6 @@ export async function fetchProduct(
   if (!result.ok) return result;
 
   const item = result.data;
-  const baseName = baseNameOf(item);
 
   // Prints never have variants, so only miniatures need the sibling check
   if (item.productType !== "miniature") {
@@ -525,14 +546,15 @@ export async function fetchProduct(
   // Determine if this product has siblings (is part of a multi-variant group)
   // by fetching the full list and checking
   const listResult = await fetchJson<BackendCatalogResponse>(
-    `${endpoints.products()}?productType=miniature&limit=1000`,
+    `${endpoints.products()}?productType=miniature&limit=1000&includeArchived=true`,
   );
   let parentItemSlug: string | undefined;
   if (listResult.ok) {
     const groups = groupByBaseName(listResult.data.items);
-    const group = groups.get(baseName);
-    if (group && group.length > 1) {
-      parentItemSlug = toSlug(baseName);
+    const group = groups.get(groupKey(item));
+    const shadowed = item.archived && groups.has(baseNameOf(item));
+    if (group && group.length > 1 && !shadowed) {
+      parentItemSlug = toSlug(baseNameOf(item));
     }
   }
 
@@ -682,6 +704,20 @@ export async function uploadLicenseProofs(
   for (const file of files) form.append("proofs", file);
   if (note?.trim()) form.append("note", note.trim());
   return fetchJson(endpoints.licenseProofs(productCode), { method: "POST", body: form });
+}
+
+/** Archive or restore the product that owns this code (admin only) */
+export async function setProductArchived(
+  productCode: string,
+  archived: boolean
+): Promise<ApiResult<unknown>> {
+  return fetchJson(endpoints.productArchive(productCode), {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ archived }),
+  });
 }
 
 /**
