@@ -134,6 +134,7 @@ function backendToProduct(
   return {
     slug: item.productCode,
     name: item.name,
+    baseName: baseNameOf(item),
     productCode: item.productCode,
     price: item.msrp,
     description: item.description ?? "",
@@ -683,13 +684,27 @@ export async function uploadLicenseProofs(
   return fetchJson(endpoints.licenseProofs(productCode), { method: "POST", body: form });
 }
 
-/** Delete one proof file (admin only). The response has no body. */
+/**
+ * Permanently delete the product that owns this code, with every variant (admin only).
+ */
+export async function deleteProduct(
+  productCode: string
+): Promise<ApiResult<null>> {
+  return deleteWithoutBody(endpoints.deleteProduct(productCode));
+}
+
+/** Delete one proof file (admin only) */
 export async function deleteLicenseProof(
   productCode: string,
   proofId: string
 ): Promise<ApiResult<null>> {
+  return deleteWithoutBody(endpoints.licenseProof(productCode, proofId));
+}
+
+/** DELETE a route whose success response has no body */
+async function deleteWithoutBody(url: string): Promise<ApiResult<null>> {
   try {
-    const res = await fetch(endpoints.licenseProof(productCode, proofId), {
+    const res = await fetch(url, {
       method: "DELETE",
       credentials: "include",
     });

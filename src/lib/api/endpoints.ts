@@ -38,6 +38,10 @@ export const endpoints = {
   updateProduct: (productCode: string) =>
     `${ADMIN_CATALOG}/${encodeURIComponent(productCode)}`,
 
+  /** DELETE /api/admin/catalog/products/:productCode — delete the whole product (admin) */
+  deleteProduct: (productCode: string) =>
+    `${ADMIN_CATALOG}/${encodeURIComponent(productCode)}`,
+
   /** POST /api/admin/catalog/products/:productCode/variants — add a variant to a miniature (admin) */
   addVariant: (productCode: string) =>
     `${ADMIN_CATALOG}/${encodeURIComponent(productCode)}/variants`,
