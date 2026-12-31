@@ -7,6 +7,7 @@ import {
   useEffect,
   useState,
 } from "react";
+import { usePathname } from "next/navigation";
 import type { AuthState, AuthUser } from "./types";
 import { fetchMe, logout } from "./api";
 import { BASE_URL } from "@/lib/api/endpoints";
@@ -35,9 +36,11 @@ export function useAuth(): AuthContextValue {
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [auth, setAuth] = useState<AuthState | null>(null);
   const [ready, setReady] = useState(false);
+  const pathname = usePathname();
 
   // Ask the backend who is signed in. The session cookie is shared with the
-  // main MieTech site, so a sign-in there shows up here too.
+  // main MieTech site, so a sign-in there shows up here too. Asking again on
+  // each page change notices an admin whose access has since been removed.
   useEffect(() => {
     if (!BASE_URL) {
       setReady(true);
@@ -46,13 +49,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let cancelled = false;
     fetchMe().then((result) => {
       if (cancelled) return;
-      setAuth(result.ok ? { user: result.data.user } : null);
+      // A network blip on a later page change must not sign anyone out.
+      if (result.ok) setAuth({ user: result.data.user });
+      else if (result.status === 401) setAuth(null);
       setReady(true);
     });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [pathname]);
 
   const signIn = useCallback((user: AuthUser) => {
     setAuth({ user });
