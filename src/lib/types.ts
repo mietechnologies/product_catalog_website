@@ -40,6 +40,7 @@ export interface ProductBase {
 /** A standalone product OR a variant of a base item */
 export interface Product extends ProductBase {
   parentItemSlug?: string; // If this is a variant, reference to parent item
+  baseName?: string; // Product name without the variant name
 }
 
 /** A base item that groups variants together */
