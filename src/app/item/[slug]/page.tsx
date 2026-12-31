@@ -7,12 +7,14 @@ import Breadcrumbs from "@/components/product/Breadcrumbs";
 import AttributionCredit from "@/components/product/AttributionCredit";
 import VariantList from "@/components/item/VariantList";
 import VariantDetailPanel from "@/components/item/VariantDetailPanel";
+import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Skeleton from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { fetchItem } from "@/lib/api/client";
 import AddVariantModal from "@/components/admin/AddVariantModal";
+import ArchiveProductButton from "@/components/admin/ArchiveProductButton";
 import DeleteProductButton from "@/components/admin/DeleteProductButton";
 import type { BaseItem } from "@/lib/types";
 
@@ -117,8 +119,19 @@ export default function ItemPage() {
         <h1 className="text-2xl font-bold text-gray-900">{item.name}</h1>
         <p className="text-sm text-neutral mt-1">{item.description}</p>
         <AttributionCredit attribution={item.attribution} className="mt-2" />
+        {item.archived && (
+          <div className="mt-2">
+            <Badge variant="outline">Archived: hidden from customers</Badge>
+          </div>
+        )}
         {auth?.user.role === "admin" && item.variants.length > 0 && (
-          <div className="mt-2 -ml-4">
+          <div className="mt-2 -ml-4 flex flex-wrap gap-2">
+            <ArchiveProductButton
+              productCode={item.variants[0].productCode}
+              productName={item.name}
+              archived={item.archived ?? false}
+              onSuccess={loadItem}
+            />
             <DeleteProductButton
               productCode={item.variants[0].productCode}
               productName={item.name}
